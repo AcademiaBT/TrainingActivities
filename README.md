@@ -1,4 +1,4 @@
-# Carduri de training
+# Training Activities
 
 Aplicație web fără build (HTML + JS simplu), conectată la Supabase.
 
@@ -106,5 +106,10 @@ Cheia `anon` din `config.js` este publică prin design — accesul e controlat d
 - **Bară live** deasupra câmpului de luptă, lipită sus la derulare: **comutatorul „Aruncare”** (mare, cu starea scrisă și confirmare scurtă) și **cronometrul** (Pauză/Reia, +1 min, Adaugă timp). **„Setări sesiune”** (link, QR, limită) se strâng singure la start. **„Încheie”** e singur, sus în dreapta. În **Mod proiector**, bara devine o pastilă cu comutatorul. Fără SQL.
 
 ### v76: Recapitulare, intrare de sine stătătoare
-- Butonul **„🎯 Recapitulare”** a fost **scos din Nodul comunicării** și mutat în **pagina principală a trainerului** (Carduri de training · Admin), lângă „🧩 Nodul comunicării”. Pagina Recapitulării nu mai trimite la Nodul comunicării, ci înapoi la meniul principal. Antetul meniului principal trece pe rânduri pe ecrane înguste (înainte, pe telefon, „Temă” și „Deconectare” ieșeau din ecran). Fără SQL.
+- Butonul **„🎯 Recapitulare”** a fost **scos din Nodul comunicării** și mutat în **pagina principală a trainerului** (de la v77, în meniul trainerului), lângă „Jocuri de comunicare”. Pagina Recapitulării nu mai trimite la Nodul comunicării, ci înapoi la meniul principal. Antetul meniului principal trece pe rânduri pe ecrane înguste (înainte, pe telefon, „Temă” și „Deconectare” ieșeau din ecran). Fără SQL.
 
+### v77: pagina inițială cu „Intru cu cod” și meniul trainerului
+- **Pagina inițială** (`index.html`), pentru oricine: participantul scrie **codul sesiunii** și ajunge la activitatea potrivită (cărți pe grupă, Colourblind, Nodul comunicării, Recapitulare). Pagina cursantului de la cărți se mută la `grupa.html`; linkurile vechi `index.html?g=…` sunt redirecționate. **Meniul trainerului** (`trainer.html`): autentificare, plăci pentru activități (din registrul `activities.js`) și „Sesiuni în desfășurare” cu „Reia”. Codul sesiunii e afișat trainerului în fiecare activitate. Supabase: rulează `supabase/add-resolve-code.sql` (idempotent).
+
+### Redenumire (v77)
+- Aplicația se numește acum **Training Activities** (înainte „Carduri de training”), în pagini, manual și documentație. Adresele, linkurile și codurile QR nu se schimbă.

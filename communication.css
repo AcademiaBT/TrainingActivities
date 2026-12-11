@@ -44,12 +44,6 @@
   flex-wrap:wrap;
 }
 
-.header-link {
-  text-decoration:none;
-  border-color:var(--gold-soft)!important;
-  color:var(--gold-soft)!important;
-}
-
 .rule,.transfer {
   padding:14px;
   border-left:5px solid var(--gold);
@@ -843,14 +837,6 @@ img[data-sid].loading {
   color:#1a1a1a;
   font-size:20px;
   cursor:pointer;
-}
-
-/* legaturi in antetul paginilor de trainer */
-.header-links {
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  justify-content:flex-end;
 }
 
 /* ---------- grila de pătrățele (reper pentru instrucțiuni) ----------

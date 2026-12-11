@@ -184,7 +184,7 @@ $("game-delete-btn").addEventListener("click", async () => {
     alert(`Nu poți șterge „${g?.name}” — are ${cardSets.length} set(uri) de carduri. Șterge întâi seturile.`);
     return;
   }
-  if (!confirm(`Ștergi definitiv jocul „${g?.name}”?`)) return;
+  if (!(await TCUI.confirm(`Ștergi definitiv jocul „${g?.name}”?`, { title: "Șterge jocul", confirmLabel: "Șterge", danger: true }))) return;
   const { error } = await supabase.from("games").delete().eq("id", activeGameId);
   if (error) {
     alert("Eroare: " + error.message);
@@ -198,7 +198,7 @@ $("game-delete-btn").addEventListener("click", async () => {
 $("set-delete-btn").addEventListener("click", async () => {
   if (!activeSetId) return;
   const s = cardSets.find((s) => s.id === activeSetId);
-  if (!confirm(`Ștergi setul „${s?.name}”? Cardurile din el NU se șterg, dar rămân fără set asignat.`)) return;
+  if (!(await TCUI.confirm(`Ștergi setul „${s?.name}”? Cardurile din el NU se șterg, dar rămân fără set asignat.`, { title: "Șterge setul", confirmLabel: "Șterge", danger: true }))) return;
   const { error } = await supabase.from("card_sets").delete().eq("id", activeSetId);
   if (error) {
     alert("Eroare: " + error.message);
@@ -359,14 +359,14 @@ async function showAdmin() {
 $("tab-sessions-btn").addEventListener("click", () => {
   $("view-sessions").style.display = "block";
   $("view-deck").style.display = "none";
-  $("tab-sessions-btn").className = "btn gold";
-  $("tab-deck-btn").className = "btn outline";
+  $("tab-sessions-btn").setAttribute("aria-selected", "true");
+  $("tab-deck-btn").setAttribute("aria-selected", "false");
 });
 $("tab-deck-btn").addEventListener("click", async () => {
   $("view-sessions").style.display = "none";
   $("view-deck").style.display = "block";
-  $("tab-deck-btn").className = "btn gold";
-  $("tab-sessions-btn").className = "btn outline";
+  $("tab-deck-btn").setAttribute("aria-selected", "true");
+  $("tab-sessions-btn").setAttribute("aria-selected", "false");
   await refreshDeckLockState(); // verificare proaspata la intrarea pe tab
 });
 
@@ -443,7 +443,7 @@ function renderDeck() {
       });
       tile.querySelector("[data-delete]").addEventListener("click", async (e) => {
         e.stopPropagation();
-        if (!confirm(`Ștergi cardul „${c.title}”?`)) return;
+        if (!(await TCUI.confirm(`Ștergi cardul „${c.title}”?`, { title: "Șterge cardul", confirmLabel: "Șterge", danger: true }))) return;
         const { error } = await supabase.from("cards").delete().eq("id", c.id);
         if (error) {
           alert("Eroare la ștergere: " + error.message);
@@ -473,7 +473,7 @@ $("select-all-btn").addEventListener("click", () => {
 
 $("bulk-delete-btn").addEventListener("click", async () => {
   if (selectedCardIds.size === 0) return;
-  if (!confirm(`Ștergi definitiv ${selectedCardIds.size} carduri selectate?`)) return;
+  if (!(await TCUI.confirm(`Ștergi definitiv ${selectedCardIds.size} carduri selectate?`, { title: "Șterge cardurile", confirmLabel: "Șterge", danger: true }))) return;
   const btn = $("bulk-delete-btn");
   btn.disabled = true;
   btn.textContent = "Se șterge...";
@@ -988,7 +988,7 @@ $("create-session-btn").addEventListener("click", async () => {
 
 async function endSession() {
   if (!currentSession) return;
-  if (!confirm("Închei sesiunea curentă pentru toate grupele?")) return;
+  if (!(await TCUI.confirm("Închei sesiunea curentă pentru toate grupele?", { title: "Încheie sesiunea", confirmLabel: "Încheie sesiunea", danger: true }))) return;
   await supabase.from("training_sessions").update({ status: "ended" }).eq("id", currentSession.id);
   currentSession = null;
   groups = [];
@@ -1010,7 +1010,7 @@ $("layout-toggle-btn").addEventListener("click", () => {
 
 function groupLink(code) {
   // functioneaza indiferent daca adresa curenta contine "admin.html" sau doar "admin" (URL curat, fara extensie)
-  const path = location.pathname.replace(/admin(\.html)?$/, "index.html");
+  const path = location.pathname.replace(/admin(\.html)?$/, "grupa.html"); // pagina cursantului; index.html e pagina inițială (linkurile vechi index.html?g= sunt redirecționate)
   return `${location.origin}${path}?g=${code}`;
 }
 
@@ -1058,21 +1058,30 @@ function renderGroupsList() {
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <strong class="serif">${escapeHtml(g.name)}</strong>
       </div>
+      <div class="code-box">
+        <span class="code-label">Cod:</span><b class="code-value">${escapeHtml(g.group_code)}</b>
+        <button class="btn outline sm" data-copy-code data-icon="copy">Copiază codul</button>
+      </div>
       <div class="session-link-box" style="margin-top:8px;">
         <span>${link}</span>
-        <button class="btn outline" data-copy style="padding:4px 10px; font-size:12px;">Copiază</button>
+        <button class="btn outline sm" data-copy data-icon="copy">Copiază linkul</button>
       </div>
       <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-        <button class="btn outline" data-qr style="font-size:12px; padding:5px 10px;">Arată codul QR</button>
-        <button class="btn outline" data-dl-png style="font-size:12px; padding:5px 10px;">⬇ Descarcă PNG</button>
-        <button class="btn outline" data-dl-jpg style="font-size:12px; padding:5px 10px;">⬇ Descarcă JPG</button>
+        <button class="btn outline sm" data-qr data-icon="qr">Cod QR</button>
+        <button class="btn outline sm" data-dl-png data-icon="download">Descarcă QR (PNG)</button>
+        <button class="btn outline sm" data-dl-jpg data-icon="download">Descarcă QR (JPG)</button>
       </div>
       <img data-qr-img style="display:none; margin-top:8px; width:160px; height:160px; border-radius:8px; border:1px solid var(--parchment-dark); background:#fff;" />
     `;
+    card.querySelector("[data-copy-code]").addEventListener("click", (e) => {
+      navigator.clipboard.writeText(g.group_code);
+      e.target.textContent = "Copiat!";
+      setTimeout(() => (e.target.textContent = "Copiază codul"), 1500);
+    });
     card.querySelector("[data-copy]").addEventListener("click", (e) => {
       navigator.clipboard.writeText(link);
       e.target.textContent = "Copiat!";
-      setTimeout(() => (e.target.textContent = "Copiază"), 1500);
+      setTimeout(() => (e.target.textContent = "Copiază linkul"), 1500);
     });
     const qrBtn = card.querySelector("[data-qr]");
     const qrImg = card.querySelector("[data-qr-img]");
@@ -1083,7 +1092,7 @@ function renderGroupsList() {
         qrBtn.textContent = "Ascunde codul QR";
       } else {
         qrImg.style.display = "none";
-        qrBtn.textContent = "Arată codul QR";
+        qrBtn.textContent = "Cod QR";
       }
     });
     const safeSlug = g.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -1101,10 +1110,11 @@ function renderCbnLink() {
   if (!currentSession) return;
   const link = colourblindLink(currentSession.session_code);
   $("cbn-link-text").textContent = link;
+  $("cbn-code").textContent = currentSession.session_code;
   $("cbn-link-copy-btn").onclick = (e) => {
     navigator.clipboard.writeText(link);
     e.target.textContent = "Copiat!";
-    setTimeout(() => (e.target.textContent = "Copiază"), 1500);
+    setTimeout(() => (e.target.textContent = "Copiază linkul"), 1500);
   };
   const qrBtn = $("cbn-qr-btn");
   const qrImg = $("cbn-qr-img");
@@ -1115,7 +1125,7 @@ function renderCbnLink() {
       qrBtn.textContent = "Ascunde codul QR";
     } else {
       qrImg.style.display = "none";
-      qrBtn.textContent = "Arată codul QR";
+      qrBtn.textContent = "Cod QR";
     }
   };
   $("cbn-qr-dl-png-btn").onclick = (e) => downloadQr(link, "qr-echipa.png", "png", e.target);
@@ -1213,7 +1223,7 @@ async function loadColourblindPanel() {
   const started = !!currentSession.cb_started_at;
   $("cbn-not-started-box").style.display = started ? "none" : "block";
   $("cbn-started-box").style.display = started ? "block" : "none";
-  $("end-session-btn-tabs").style.display = started ? "inline-block" : "none";
+  $("end-session-btn-tabs").style.display = started ? "" : "none";
 
   const expected = currentSession.cb_expected_participants || 0;
   const preText =
@@ -1238,7 +1248,7 @@ async function loadColourblindPanel() {
     wrap.innerHTML = `
       <img src="${card.front_image_url}" style="width:100%; border-radius:8px; border:2px solid ${revealed ? "var(--green)" : "var(--parchment-dark)"}; cursor:zoom-in;" data-zoom />
       <p style="font-size:12px; margin:6px 0;">${escapeHtml(card.title)}</p>
-      <button class="btn ${revealed ? "outline" : "gold"}" data-reveal style="font-size:12px; padding:5px 10px; width:100%;" ${revealed ? "disabled" : ""}>${revealed ? "✓ Dezvăluit" : "Dezvăluie"}</button>
+      <button class="btn sm block ${revealed ? "outline" : "gold"}" data-reveal ${revealed ? "disabled" : ""}>${revealed ? "✓ Dezvăluit" : "Dezvăluie"}</button>
     `;
     wrap.querySelector("[data-zoom]").addEventListener("click", () => openLightbox(card.front_image_url));
     if (!revealed) {
@@ -1305,7 +1315,7 @@ $("cbn-start-btn").addEventListener("click", async () => {
 });
 
 $("cbn-reveal-all-btn").addEventListener("click", async () => {
-  if (!confirm("Sigur? Toți participanții vor vedea instant cine ce a avut — acțiunea nu poate fi anulată.")) return;
+  if (!(await TCUI.confirm("Sigur? Toți participanții vor vedea instant cine ce a avut — acțiunea nu poate fi anulată.", { title: "Arată tuturor", confirmLabel: "Arată tuturor", danger: true }))) return;
   await supabase.from("training_sessions").update({ cb_revealed_all_at: new Date().toISOString() }).eq("id", currentSession.id);
   currentSession.cb_revealed_all_at = new Date().toISOString();
   alert("Gata — participanții văd acum imaginea completă.");
@@ -1461,8 +1471,8 @@ function renderTimerPanel() {
 
   // "Incheie sesiunea" de sus apare doar dupa ce chiar a fost lansata catre cursanti
   // (cronometru pornit, sau ales explicit "fara cronometru") - nu doar creata.
-  $("end-session-btn-tabs").style.display = status !== "not_started" ? "inline-block" : "none";
-  $("cancel-session-btn").style.display = status === "not_started" ? "inline-block" : "none";
+  $("end-session-btn-tabs").style.display = status !== "not_started" ? "" : "none";
+  $("cancel-session-btn").style.display = status === "not_started" ? "" : "none";
 
   if (status === "running" || status === "paused" || status === "expired") {
     $("timer-display").textContent = secondsToHMS(liveRemaining(currentSession));
@@ -1470,7 +1480,7 @@ function renderTimerPanel() {
     $("timer-status-label").textContent = labels[status] || "";
     $("timer-status-label").style.color = status === "expired" ? "var(--red)" : "var(--grey)";
     $("timer-pause-btn").textContent = status === "paused" ? "Reia" : "Pauză";
-    $("timer-pause-btn").style.display = status === "expired" ? "none" : "inline-block";
+    $("timer-pause-btn").style.display = status === "expired" ? "none" : "";
   }
 }
 
@@ -1492,7 +1502,7 @@ $("timer-skip-btn").addEventListener("click", async () => {
   if (isSelectionGame()) {
     const { allDone, summary } = await checkAllGroupsSelectionComplete();
     if (!allDone) {
-      const proceed = confirm(`Nu toți cursanții au ales încă, în toate grupele:\n${summary}\n\nVrei să pornești sesiunea oricum?`);
+      const proceed = await TCUI.confirm(`Nu toți cursanții au ales încă, în toate grupele:\n${summary}\n\nVrei să pornești sesiunea oricum?`, { title: "Pornești sesiunea?", confirmLabel: "Pornește oricum" });
       if (!proceed) return;
     }
   }
@@ -1530,7 +1540,7 @@ $("timer-start-btn").addEventListener("click", async () => {
   if (isSelectionGame()) {
     const { allDone, summary } = await checkAllGroupsSelectionComplete();
     if (!allDone) {
-      const proceed = confirm(`Nu toți cursanții au ales încă, în toate grupele:\n${summary}\n\nVrei să pornești cronometrul oricum?`);
+      const proceed = await TCUI.confirm(`Nu toți cursanții au ales încă, în toate grupele:\n${summary}\n\nVrei să pornești cronometrul oricum?`, { title: "Pornești cronometrul?", confirmLabel: "Pornește oricum" });
       if (!proceed) return;
     }
   }
@@ -1629,7 +1639,7 @@ async function renderSessionPanel() {
     const defaultTwoCol = isGenericGame() || isSelectionGame() || cbn;
     const wantTwoCol = layoutOverride ? layoutOverride === "two" : defaultTwoCol;
     $("sessions-grid-wrap").classList.toggle("two-col", wantTwoCol);
-    $("layout-toggle-btn").style.display = "inline-block";
+    $("layout-toggle-btn").style.display = "";
     $("layout-toggle-btn").textContent = wantTwoCol ? "⇄ Vezi pe o coloană" : "⇄ Vezi pe două coloane";
 
     $("group-link-section").style.display = cbn ? "none" : "block";
@@ -2035,7 +2045,7 @@ function renderParticipants() {
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <strong class="serif">${escapeHtml(p.name)}</strong>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="toggle-flip" data-copy>Copiază link</button>
+          <button class="toggle-flip" data-copy>Copiază linkul</button>
           <button class="toggle-flip" data-cards>Cardurile lui (${participantCardsMap[p.id]?.size || 0})</button>
           <button class="toggle-flip" style="border-color:var(--red); color:var(--red);" data-remove>Șterge</button>
         </div>
@@ -2045,7 +2055,7 @@ function renderParticipants() {
     row.querySelector("[data-copy]").addEventListener("click", (e) => {
       navigator.clipboard.writeText(link);
       e.target.textContent = "Copiat!";
-      setTimeout(() => (e.target.textContent = "Copiază link"), 1400);
+      setTimeout(() => (e.target.textContent = "Copiază linkul"), 1400);
     });
     const cardsPanel = row.querySelector("[data-cards-panel]");
     row.querySelector("[data-cards]").addEventListener("click", () => {
@@ -2054,7 +2064,7 @@ function renderParticipants() {
       if (!isOpen) renderParticipantCardPicker(p, cardsPanel);
     });
     row.querySelector("[data-remove]").addEventListener("click", async () => {
-      if (!confirm(`Ștergi participantul „${p.name}”?`)) return;
+      if (!(await TCUI.confirm(`Ștergi participantul „${p.name}”?`, { title: "Șterge participantul", confirmLabel: "Șterge", danger: true }))) return;
       await supabase.from("session_participants").delete().eq("id", p.id);
       await loadParticipants();
     });
@@ -2174,7 +2184,7 @@ $("reveal-solution-btn").addEventListener("click", async () => {
     alert("Nu ai marcat încă niciun card ca parte din tiparul-țintă.");
     return;
   }
-  if (!confirm("Dezvălui soluția tuturor participanților acestei grupe? Nu mai poate fi ascunsă înapoi.")) return;
+  if (!(await TCUI.confirm("Dezvălui soluția tuturor participanților acestei grupe? Nu mai poate fi ascunsă înapoi.", { title: "Dezvăluie soluția", confirmLabel: "Dezvăluie", danger: true }))) return;
   const { error } = await supabase
     .from("session_groups")
     .update({ solution_revealed_at: new Date().toISOString() })
@@ -2262,11 +2272,11 @@ async function loadSelectionGroupsOverview() {
               <span style="font-size:13px; color:${p.submitted_at ? "var(--green)" : "var(--grey)"};">
                 ${p.submitted_at ? `✓ A ales: ${escapeHtml(titles) || "—"}` : "…încă alege"}
               </span>
-              <button class="toggle-flip" data-remove-participant style="border-color:var(--red); color:var(--red);">🗑 Elimină</button>
+              <button class="btn danger-outline sm" data-remove-participant data-icon="trash">Elimină</button>
             </div>
           `;
           prow.querySelector("[data-remove-participant]").addEventListener("click", async () => {
-            if (!confirm(`Elimini „Cursant ${idx + 1}” din grupă? Alegerea lui (dacă a făcut-o) se șterge și ea.`)) return;
+            if (!(await TCUI.confirm(`Elimini „Cursant ${idx + 1}” din grupă? Alegerea lui (dacă a făcut-o) se șterge și ea.`, { title: "Elimină cursantul", confirmLabel: "Elimină", danger: true }))) return;
             await supabase.from("session_participant_cards").delete().eq("participant_id", p.id);
             await supabase.from("session_participants").delete().eq("id", p.id);
             await loadSelectionGroupsOverview();

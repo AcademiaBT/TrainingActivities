@@ -84,6 +84,39 @@ main {
 .btn.outline { background: transparent; border: 1px solid var(--green-text); color: var(--green-text); }
 .btn.danger { background: var(--red); color: var(--on-red); }
 
+/* ============ v79: sistem de butoane pentru paginile de trainer ============
+   Se aplică doar când <body class="t-ui">, deci paginile participanților nu se schimbă.
+   Niveluri:  .btn (primar, verde) · .gold (accent: pasul care avansează sesiunea) · .outline (secundar)
+              · .ghost (discret, pe rânduri de listă) · .danger (roșu plin) · .danger-outline (roșu, contur)
+              · .onhead (pe fundalul verde al antetului)
+   Mărimi:    standard 44 px · .sm 36 px · .icon 36 px pătrat (doar pictogramă, cu aria-label)  */
+body.t-ui [hidden] { display: none !important; }
+body.t-ui .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; line-height: 1.2; text-decoration: none; }
+body.t-ui .btn.sm { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+body.t-ui .btn.icon { min-height: 36px; width: 36px; padding: 0; }
+body.t-ui .btn.block { display: flex; width: 100%; }
+body.t-ui .btn.danger-outline { background: transparent; border: 1px solid var(--red); color: var(--red); }
+body.t-ui .btn.ghost { background: transparent; border: 1px solid transparent; color: var(--green-text); }
+body.t-ui .btn.ghost:hover { background: var(--select-bg); filter: none; }
+body.t-ui .btn.ghost.danger { background: transparent; color: var(--red); }
+body.t-ui .btn.onhead { background: transparent; border: 1px solid var(--gold-soft); color: var(--gold-soft); }
+body.t-ui .btn:focus-visible, body.t-ui .tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* taburi: sunt navigare, nu acțiuni (subliniere aurie la cel ales) */
+body.t-ui .tabs-bar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 12px; border-bottom: 1px solid var(--parchment-dark); margin-bottom: 20px; }
+body.t-ui .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+body.t-ui .tabs-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-bottom: 6px; }
+body.t-ui .tab { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px; min-height: 44px; padding: 0 16px; background: none; border: none;
+  border-bottom: 3px solid transparent; margin-bottom: -1px; color: var(--ink-soft); cursor: pointer; }
+body.t-ui .tab:hover { color: var(--green-text); }
+body.t-ui .tab[aria-selected="true"] { color: var(--green-text); border-bottom-color: var(--gold); }
+
+/* mici ajutoare de spațiere, în locul stilurilor scrise pe butoane */
+.u-ml-auto { margin-left: auto; }
+.u-ml-8 { margin-left: 8px; }
+.u-mt-18 { margin-top: 18px; }
+.u-mb-14 { margin-bottom: 14px; }
+
 input, textarea, select {
   font-family: 'Inter', sans-serif;
   border: 1px solid var(--parchment-dark);
@@ -655,3 +688,51 @@ code { background: var(--parchment-dark); padding: 1px 5px; border-radius: 4px; 
     grid-template-columns: 1fr;
   }
 }
+
+/* codul sesiunii, afișat trainerului: participanții îl scriu pe pagina inițială */
+.code-box { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin:8px 0 4px; }
+.code-label { font-size:13px; color:var(--ink-soft); font-weight:600; }
+.code-value { font-family:'Inter', sans-serif; font-size:24px; letter-spacing:0.12em; color:var(--ink); background:var(--field-bg); border:2px solid var(--gold); border-radius:8px; padding:0 12px; }
+.code-hint { flex-basis:100%; font-size:12.5px; color:var(--ink-soft); }
+
+
+/* ---------- v80: antet comun de trainer ---------- */
+body.t-ui header.app-header { padding: 16px 24px; gap: 16px; flex-wrap: nowrap; align-items: flex-start; }
+body.t-ui .hd-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+body.t-ui .crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gold-soft); flex-wrap: wrap; }
+body.t-ui .crumb a { color: var(--gold-soft); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; }
+body.t-ui .crumb a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+body.t-ui .crumb [aria-current] { color: var(--on-header); }
+body.t-ui header.app-header h1 { font-size: 26px; line-height: 1.15; }
+body.t-ui .account { position: relative; flex: none; }
+body.t-ui .account[hidden] { display: none; }
+body.t-ui .account-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 250px; background: var(--card-bg); color: var(--ink); border: 1px solid var(--parchment-dark); border-radius: 10px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 50; display: flex; flex-direction: column; }
+body.t-ui .account-menu[hidden] { display: none; }
+body.t-ui .account-who { padding: 10px 12px 8px; font-size: 12px; color: var(--ink-soft); overflow-wrap: anywhere; }
+body.t-ui .account-who b { display: block; font-size: 14px; color: var(--ink); }
+body.t-ui .account-menu hr { border: 0; border-top: 1px solid var(--parchment-dark); margin: 4px 0; width: 100%; }
+body.t-ui .menu-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: 500 14px 'Inter', sans-serif; text-align: left; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+body.t-ui .menu-item:hover { background: var(--select-bg); }
+body.t-ui .menu-item:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+body.t-ui .page-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
+body.t-ui .page-tools .lab { font: 600 11px/1 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-right: 6px; }
+@media (max-width: 600px) {
+  body.t-ui header.app-header { padding: 14px 16px; }
+  body.t-ui header.app-header h1 { font-size: 20px; }
+  body.t-ui .account-menu { width: min(250px, calc(100vw - 32px)); }
+  body.t-ui .crumb > span { display: none; } /* pe telefon: doar întoarcerea, titlul e dedesubt */
+}
+
+/* ---------- v81: dialog de confirmare comun ---------- */
+.cf-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 12, 12, .62); }
+.cf-box { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--card-bg); color: var(--ink); border: 1px solid var(--parchment-dark); border-radius: 14px; padding: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); font-family: 'Inter', sans-serif; }
+.cf-box h2 { margin: 0 0 10px; font-size: 22px; }
+.cf-msg { margin: 0 0 20px; font-size: 15px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.cf-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.cf-actions .btn { min-width: 110px; }
+
+/* ---------- v81: bare de acțiuni pe zone ---------- */
+/* stânga: pasul următor; mijloc: ajutoare; dreapta, singur: oprire/ștergere */
+body.t-ui .recap-controls #new-session { order: -1; }
+body.t-ui .recap-controls #delete-session { margin-left: auto; }
+body.t-ui .btn.u-ml-auto { margin-left: auto; }
