@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
-import { TEAMS, MAX_LEN, COOLDOWN_S, otherTeam, createArena, renderLists, createStore, STORE_COLS, createClock, timerInfo, fmtTime } from "./recap-shared.js";
+import { TEAMS, MAX_LEN, otherTeam, createArena, renderLists, createStore, STORE_COLS, createClock, timerInfo, fmtTime } from "./recap-shared.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
@@ -210,6 +210,8 @@ function renderTimer() {
 // „Permite aruncarea” (bifa trainerului) controlează DOAR „Aruncă înapoi”; întrebările noi se trimit oricând (în limita permisă și cât timp rulează cronometrul)
 const throwAllowed = () => session?.throw_allowed !== false;
 // „Permite întrebări noi” (comutatorul trainerului): oprit = nu se mai pot scrie întrebări noi (returnările au comutatorul lor)
+// pauza dintre două întrebări noi, stabilită de trainer (implicit 1 s; 0 = fără pauză)
+const cooldownSeconds = () => Math.max(0, Number(session?.question_cooldown_seconds ?? 1));
 const questionsAllowed = () => session?.questions_allowed !== false;
 
 function updateThrowButton() {
@@ -310,7 +312,7 @@ async function sendQuestion(body) {
   store.remember(data);
   arena.fly(me.team); // bulgarele pleaca imediat, fara sa astepte reimprospatarea
   drawAll();
-  startCooldown(COOLDOWN_S);
+  startCooldown(cooldownSeconds()); // pauza stabilită de trainer (0 = fără pauză)
   return { ok: true };
 }
 

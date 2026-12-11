@@ -20,8 +20,8 @@ let newIds = new Set();
 
 const code = () => Math.random().toString(36).slice(2, 8).toUpperCase();
 // limita de intrebari pe participant: numar intreg intre 0 si 100 (0 = fara limita); nu coboara sub 0
-const clampLimit = (v) => Math.min(100, Math.max(0, Math.floor(Number(v) || 0)));
-function guardLimitInput(input, onCommit) {
+const clampLimit = (v, max = 100) => Math.min(max, Math.max(0, Math.floor(Number(v) || 0)));
+function guardLimitInput(input, onCommit, max = 100) {
   input.addEventListener("keydown", (e) => {
     if (e.key === "-" || e.key === "+" || e.key === "e" || e.key === "E" || e.key === ".") e.preventDefault(); // doar cifre
   });
@@ -29,7 +29,7 @@ function guardLimitInput(input, onCommit) {
     if (input.value !== "" && Number(input.value) < 0) input.value = "0";
   });
   const commit = () => {
-    input.value = String(clampLimit(input.value));
+    input.value = String(clampLimit(input.value, max));
     onCommit?.(Number(input.value));
   };
   input.addEventListener("change", commit);
@@ -86,7 +86,7 @@ $("create").onclick = async () => {
   $("create-error").textContent = "";
   const { data, error } = await supabase
     .from("recap_sessions")
-    .insert({ session_code: code(), admin_email: user.email, topic: $("topic").value.trim(), max_questions: clampLimit($("max-questions").value) })
+    .insert({ session_code: code(), admin_email: user.email, topic: $("topic").value.trim(), max_questions: clampLimit($("max-questions").value), ...(clampLimit($("cooldown-questions").value, 60) !== 1 ? { question_cooldown_seconds: clampLimit($("cooldown-questions").value, 60) } : {}) })
     .select()
     .single();
   if (error) return ($("create-error").textContent = error.message + " (ai rulat scriptul add-recap.sql în Supabase?)");
@@ -121,6 +121,8 @@ function render() {
   $("topic-line").textContent = session.topic ? `Tema: ${session.topic}` : "";
   if (document.activeElement !== $("max-live")) $("max-live").value = String(session.max_questions || 0);
   $("max-live").disabled = session.status === "ended";
+  if (document.activeElement !== $("cooldown-live")) $("cooldown-live").value = String(session.question_cooldown_seconds ?? 1);
+  $("cooldown-live").disabled = session.status === "ended";
   $("delete-session").hidden = session.status === "play";
   $("delete-session").textContent = session.status === "lobby" ? "Anulează sesiunea" : "Șterge sesiunea";
   $("start-box").hidden = session.status !== "lobby";
@@ -405,6 +407,16 @@ $("end").onclick = async () => {
   render();
 };
 guardLimitInput($("max-questions"));
+guardLimitInput($("cooldown-questions"), null, 60);
+guardLimitInput($("cooldown-live"), async (v) => {
+  if (!session || session.status === "ended" || v === (session.question_cooldown_seconds ?? 1)) return;
+  const { data, error } = await supabase.from("recap_sessions").update({ question_cooldown_seconds: v }).eq("id", session.id).select().single();
+  if (error) {
+    $("cooldown-live").value = String(session.question_cooldown_seconds ?? 1);
+    return alert(error.message + (/question_cooldown|schema|column/i.test(error.message) ? "\n\n(ai rulat scriptul add-recap-question-cooldown.sql în Supabase?)" : ""));
+  }
+  session = data;
+}, 60);
 guardLimitInput($("max-live"), async (v) => {
   if (!session || session.status === "ended" || v === session.max_questions) return;
   const { error } = await supabase.from("recap_sessions").update({ max_questions: v }).eq("id", session.id);

@@ -6,7 +6,6 @@ export const TEAMS = {
   2: { name: "Albaștri", color: "#1f5fa8", flag: "#3b82c4" },
 };
 export const MAX_LEN = 200; // lungimea maxima a unei intrebari (aceeasi regula in baza de date)
-export const COOLDOWN_S = 8; // pauza intre doua intrebari ale aceluiasi participant (baza de date impune minimum 5 s)
 export const otherTeam = (t) => (Number(t) === 1 ? 2 : 1);
 
 export function el(tag, cls, text) {
