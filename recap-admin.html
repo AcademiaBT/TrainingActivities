@@ -49,8 +49,9 @@
           <li><b>Cronometrul:</b> cu timp, participanții văd timpul rămas sus și, la <b>Pauză</b> sau după expirare, nu mai pot arunca întrebări (nici „Aruncă înapoi”); întrebările rămân vizibile. <b>Pauză / Reia</b> oprește și repornește timpul; <b>Adaugă timp</b> (minute și secunde) prelungește sau, după expirare, repornește cronometrul. Dacă ai pornit fără timp, poți activa un cronometru oricând din panou. În <b>Mod proiector</b> timpul apare mare, pe ecranul din sală.</li>
           <li><b>În timpul jocului:</b> bulgării de hârtie zboară spre tabăra adversă, iar întrebările apar listate pe echipe. Tu vezi și <b>aliasul autorului</b>. Poți <b>ascunde</b> o întrebare nepotrivită (dispare și de la participanți), poți <b>schimba limita</b> de întrebări, poți <b>reîmpărți echipele</b> (întrebările deja aruncate rămân la echipa lor) sau poți apăsa <b>Mod proiector</b> pentru ecranul din sală (rămân doar câmpul de luptă și întrebările). Participanții văd doar echipa autorului.</li>
           <li><b>Sugestie de desfășurare:</b> lasă 5–10 minute pentru aruncat întrebări, apoi citește întrebările cu voce tare, pe rând, iar echipa adversă răspunde oral. Folosește „Copiază întrebările” ca să păstrezi lista.</li>
-          <li><b>Încheie sesiunea:</b> oprește aruncarea de întrebări. Câmpul de luptă și întrebările rămân vizibile la participanți, pentru discuția finală.</li>
-          <li><b>Șterge sesiunea:</b> după „Încheie sesiunea”, șterge definitiv sesiunea, participanții și întrebările; linkul nu mai funcționează, iar participanții văd un mesaj de mulțumire. <b>Copiază întrebările înainte</b>, dacă vrei să le păstrezi. „Sesiune nouă” doar te duce la ecranul de creare, fără să șteargă nimic.</li>
+          <li><b>Oprește sesiunea:</b> butonul vișiniu din panoul cu comutatoare (apare cât jocul rulează). Oprește aruncarea de întrebări. Câmpul de luptă și întrebările rămân vizibile la participanți, pentru discuția finală.</li>
+          <li><b>Se discută acum:</b> după „Oprește sesiunea”, fiecare întrebare are butonul <b>„Discută”</b>. Apăsat, întrebarea apare într-o bandă „Se discută acum”, sus, pe ecranul tuturor participanților (și pe al tău), iar celelalte se estompează. „Discută” pe altă întrebare mută evidențierea; „Oprește evidențierea” o retrage. Dacă ascunzi întrebarea evidențiată, evidențierea dispare. În „Mod proiector” banda se vede mărită. „Închide sesiunea” o șterge odată cu restul.</li>
+          <li><b>Închide sesiunea:</b> după „Oprește sesiunea”, șterge definitiv sesiunea, participanții și întrebările; linkul nu mai funcționează, iar participanții văd un mesaj de mulțumire. <b>Copiază întrebările înainte</b>, dacă vrei să le păstrezi. „Sesiune nouă” doar te duce la ecranul de creare, fără să șteargă nimic.</li>
         </ol>
       </details>
     </section>
@@ -67,7 +68,6 @@
               <span class="code-hint" id="code-hint"></span>
             </div>
           </div>
-          <button class="btn danger" id="end">Încheie sesiunea</button>
         </div>
         <details class="setup-details" id="setup-details" open>
         <summary id="setup-summary">⚙️ Setări sesiune: link, cod QR, limită de întrebări</summary>
@@ -107,7 +107,7 @@
           <button class="btn outline sm" id="copy-questions" data-icon="copy">Copiază întrebările</button>
           <button class="btn outline sm" id="projector" data-icon="monitor">Mod proiector</button>
           <button class="btn" id="new-session" hidden>Sesiune nouă</button>
-          <button class="btn danger-outline" id="delete-session" data-icon="trash" hidden>Șterge sesiunea</button>
+          <button class="btn danger-outline" id="delete-session" data-icon="trash" hidden>Închide sesiunea</button>
         </div>
         <p class="hint" id="controls-hint"></p>
         <details class="recap-help">
@@ -122,8 +122,9 @@
           <li><b>Cronometrul:</b> cu timp, participanții văd timpul rămas sus și, la <b>Pauză</b> sau după expirare, nu mai pot arunca întrebări (nici „Aruncă înapoi”); întrebările rămân vizibile. <b>Pauză / Reia</b> oprește și repornește timpul; <b>Adaugă timp</b> (minute și secunde) prelungește sau, după expirare, repornește cronometrul. Dacă ai pornit fără timp, poți activa un cronometru oricând din panou. În <b>Mod proiector</b> timpul apare mare, pe ecranul din sală.</li>
           <li><b>În timpul jocului:</b> bulgării de hârtie zboară spre tabăra adversă, iar întrebările apar listate pe echipe. Tu vezi și <b>aliasul autorului</b>. Poți <b>ascunde</b> o întrebare nepotrivită (dispare și de la participanți), poți <b>schimba limita</b> de întrebări, poți <b>reîmpărți echipele</b> (întrebările deja aruncate rămân la echipa lor) sau poți apăsa <b>Mod proiector</b> pentru ecranul din sală (rămân doar câmpul de luptă și întrebările). Participanții văd doar echipa autorului.</li>
           <li><b>Sugestie de desfășurare:</b> lasă 5–10 minute pentru aruncat întrebări, apoi citește întrebările cu voce tare, pe rând, iar echipa adversă răspunde oral. Folosește „Copiază întrebările” ca să păstrezi lista.</li>
-          <li><b>Încheie sesiunea:</b> oprește aruncarea de întrebări. Câmpul de luptă și întrebările rămân vizibile la participanți, pentru discuția finală.</li>
-          <li><b>Șterge sesiunea:</b> după „Încheie sesiunea”, șterge definitiv sesiunea, participanții și întrebările; linkul nu mai funcționează, iar participanții văd un mesaj de mulțumire. <b>Copiază întrebările înainte</b>, dacă vrei să le păstrezi. „Sesiune nouă” doar te duce la ecranul de creare, fără să șteargă nimic.</li>
+          <li><b>Oprește sesiunea:</b> butonul vișiniu din panoul cu comutatoare (apare cât jocul rulează). Oprește aruncarea de întrebări. Câmpul de luptă și întrebările rămân vizibile la participanți, pentru discuția finală.</li>
+          <li><b>Se discută acum:</b> după „Oprește sesiunea”, fiecare întrebare are butonul <b>„Discută”</b>. Apăsat, întrebarea apare într-o bandă „Se discută acum”, sus, pe ecranul tuturor participanților (și pe al tău), iar celelalte se estompează. „Discută” pe altă întrebare mută evidențierea; „Oprește evidențierea” o retrage. Dacă ascunzi întrebarea evidențiată, evidențierea dispare. În „Mod proiector” banda se vede mărită. „Închide sesiunea” o șterge odată cu restul.</li>
+          <li><b>Închide sesiunea:</b> după „Oprește sesiunea”, șterge definitiv sesiunea, participanții și întrebările; linkul nu mai funcționează, iar participanții văd un mesaj de mulțumire. <b>Copiază întrebările înainte</b>, dacă vrei să le păstrezi. „Sesiune nouă” doar te duce la ecranul de creare, fără să șteargă nimic.</li>
         </ol>
       </details>
       </div>
@@ -149,6 +150,10 @@
                   <span class="switch-label" id="allow-label">Aruncare oprită</span>
                 </label>
                 <p class="hint" id="allow-status"></p>
+              </div>
+              <div class="allow-row stop-row">
+                <button class="btn danger" id="end" type="button">Oprește sesiunea</button>
+                <p class="hint">Oprește aruncarea de întrebări pentru toți. Câmpul de luptă și întrebările rămân vizibile.</p>
               </div>
               <div class="allow-toast" id="allow-toast" role="status" aria-live="polite"></div>
             </div>
@@ -185,6 +190,7 @@
           </div>
           <div class="proj-timer" id="proj-timer" role="timer" aria-live="off" hidden>00:00</div>
           <p class="topic-line" id="topic-line"></p>
+          <div class="spot-banner" id="spot-banner" role="status" aria-live="polite" hidden></div>
           <div id="arena"></div>
           <div id="qlists"></div>
         </div>

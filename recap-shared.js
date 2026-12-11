@@ -156,6 +156,7 @@ export function renderLists(root, questions, opts = {}) {
   const before = new Map([...root.querySelectorAll(".qitem")].map((li) => [li.dataset.id, li.getBoundingClientRect()]));
   root.innerHTML = "";
   root.classList.add("qlists");
+  root.classList.toggle("has-spot", !!opts.spotlightId && questions.some((q) => q.id === opts.spotlightId && !q.hidden));
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   // O întrebare aruncată înapoi este aceeași întrebare, care a trecut la cealaltă echipă: în listă rămâne doar ultima ei „aruncare”,
   // adică ea apare mereu doar la echipa care trebuie să răspundă acum (cea de partea cealaltă a celei care a aruncat-o ultima).
@@ -169,7 +170,7 @@ export function renderLists(root, questions, opts = {}) {
   const current = questions.filter((q) => !superseded.has(q.id));
   const shownQ = opts.showHidden ? current : current.filter((q) => !q.hidden);
   const makeItem = (q) => {
-    const li = el("li", `qitem${q.hidden ? " is-hidden" : ""}${opts.newIds?.has(q.id) ? " is-new" : ""}`);
+    const li = el("li", `qitem${q.hidden ? " is-hidden" : ""}${opts.newIds?.has(q.id) ? " is-new" : ""}${opts.spotlightId && opts.spotlightId === q.id && !q.hidden ? " is-spot" : ""}`);
     li.dataset.id = rootOf(q); // aceeași cheie pe tot lanțul: la fiecare aruncare întrebarea se MUTĂ animat în coloana celeilalte echipe
     li.append(el("span", "qtext", q.body));
     const author = opts.author?.(q);
@@ -177,6 +178,13 @@ export function renderLists(root, questions, opts = {}) {
     if (opts.onToggle) {
       const b = el("button", "qbtn", q.hidden ? "Arată" : "Ascunde");
       b.onclick = () => opts.onToggle(q);
+      li.append(b);
+    }
+    // v85: după oprirea sesiunii, trainerul evidențiază o întrebare („Discută”) pentru toți participanții
+    if (opts.onSpotlight && !q.hidden) {
+      const on = opts.spotlightId === q.id;
+      const b = el("button", `qbtn qspot-btn${on ? " on" : ""}`, on ? "Oprește evidențierea" : "Discută");
+      b.onclick = () => opts.onSpotlight(q);
       li.append(b);
     }
     // „Aruncă înapoi”: pe întrebările la care răspunde echipa mea, de câte ori vrea, până încheie trainerul sesiunea
@@ -222,6 +230,32 @@ export function renderLists(root, questions, opts = {}) {
       li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(.2,.8,.2,1)" }).onfinish = () => (li.style.zIndex = "");
     });
   }
+}
+
+// v85: banda „Se discută acum” (aceeași la participant și la trainer). Se vede doar cât există o întrebare evidențiată, neascunsă.
+export function renderSpotBanner(root, questions, spotlightId, { onStop = null } = {}) {
+  const q = spotlightId ? questions.find((x) => x.id === spotlightId && !x.hidden) : null;
+  if (!q) {
+    root.hidden = true;
+    root.replaceChildren();
+    delete root.dataset.qid;
+    return;
+  }
+  const changed = root.dataset.qid !== q.id;
+  root.hidden = false;
+  root.dataset.qid = q.id;
+  const text = el("div", "spot-text", q.body);
+  const tag = el("span", "spot-tag", "Se discută acum");
+  const head = el("div", "spot-head");
+  head.append(tag);
+  if (onStop) {
+    const b = el("button", "qbtn spot-stop", "Oprește evidențierea");
+    b.type = "button";
+    b.onclick = onStop;
+    head.append(b);
+  }
+  root.replaceChildren(head, text);
+  if (changed) root.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
 }
 
 // =====================================================================

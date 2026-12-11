@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
-import { TEAMS, MAX_LEN, otherTeam, createArena, renderLists, createStore, STORE_COLS, createClock, timerInfo, fmtTime } from "./recap-shared.js";
+import { TEAMS, MAX_LEN, otherTeam, createArena, renderLists, createStore, STORE_COLS, createClock, timerInfo, fmtTime, renderSpotBanner } from "./recap-shared.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
@@ -159,8 +159,11 @@ function drawAll() {
   const all = store.all();
   const c = store.visibleCounts();
   arena.setTotals(c[1], c[2]);
+  const spot = session.status === "ended" ? session.spotlight_question_id : null; // v85: „Se discută acum” doar după oprirea sesiunii
+  renderSpotBanner($("spot-banner"), all, spot);
   renderLists($("qlists"), all, {
     newIds,
+    spotlightId: spot,
     myTeam: me?.team,
     returning,
     // „Aruncă înapoi” APARE doar cât timp trainerul a bifat „Permite aruncarea” (și cronometrul nu e oprit); altfel, niciun buton în dreptul întrebărilor
@@ -387,12 +390,13 @@ async function refresh() {
   const changed = data.status !== session.status || data.topic !== session.topic;
   const limitChanged = data.max_questions !== session.max_questions;
   const qChanged = data.questions_allowed !== session.questions_allowed; // trainerul a oprit / permis scrierea de întrebări noi
+  const spotChanged = data.spotlight_question_id !== session.spotlight_question_id; // trainerul a evidențiat / retras o întrebare
   const allowChanged = data.throw_allowed !== session.throw_allowed; // trainerul a bifat / debifat „Permite aruncarea”
   session = { ...session, ...data };
   if (tick % 15 === 0) clock.sync(); // ceasul serverului se reverifică din când în când
   renderTimer();
   if ((limitChanged || qChanged) && !$("game").hidden) updateThrowButton(); // trainerul a schimbat limita sau a oprit / permis întrebările
-  if (allowChanged && !$("game").hidden && store && arena) drawAll(); // butonul „Aruncă înapoi” apare / dispare în dreptul întrebărilor primite
+  if ((allowChanged || spotChanged) && !$("game").hidden && store && arena) drawAll(); // butonul „Aruncă înapoi” apare / dispare în dreptul întrebărilor primite
   if (me && !me.team && session.status !== "lobby") {
     const { data: p } = await supabase.from("recap_participants").select("team").eq("id", me.id).maybeSingle();
     if (p?.team) {
@@ -456,6 +460,13 @@ $("join-btn").onclick = async () => {
   if (!alias) return ($("join-error").textContent = "Introdu un alias.");
   await register(alias, alias);
 };
+$("alias").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    $("join-btn").click();
+  }
+});
+$("alias").addEventListener("input", hideSuggestion);
 $("alias-yes").onclick = () => register(suggestedAlias, baseAlias);
 $("alias-no").onclick = () => {
   hideSuggestion();

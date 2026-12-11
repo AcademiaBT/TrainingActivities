@@ -341,7 +341,8 @@ body.projector .proj-timer:not([hidden]) { display:block; }
 /* ---------- trainer: antet, setări strânse, bară live ---------- */
 .top-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
 .top-head-main h2 { margin:6px 0 0; }
-.top-head #end { margin-top:2px; } /* „Încheie”: singur, sus în dreapta, departe de comutatorul de aruncare */
+.live-bar .allow-panel .stop-row { flex:1 1 100%; border-top:1px solid var(--parchment-dark); padding-top:10px; } /* „Oprește sesiunea”: în panoul cu comutatoare, separat vizual */
+.stop-row #end { margin:0; }
 .setup-details { margin:10px 0 0; border:1px solid var(--parchment-dark); border-radius:12px; padding:2px 12px 10px; background:var(--card-bg); }
 .setup-details > summary { cursor:pointer; padding:9px 0; font-weight:700; list-style-position:inside; }
 .recap-main { min-width:0; }
@@ -399,3 +400,24 @@ body.projector .live-bar .allow-toast { position:absolute; top:100%; left:8px; m
 }
 .live-bar .timer-num { width:58px; padding:6px 8px; }
 body.projector .live-bar .allow-toast { white-space:nowrap; }
+
+/* v85: „Se discută acum” — banda de sus (participant și trainer) și întrebarea evidențiată din listă */
+.spot-banner {
+  margin:0 0 12px;
+  padding:12px 16px;
+  border:1px solid var(--gold);
+  border-bottom-width:4px;
+  border-radius:12px;
+  background:var(--accent-soft);
+  color:var(--ink);
+}
+.spot-banner[hidden] { display:none; }
+.spot-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+.spot-tag { display:inline-block; background:var(--gold); color:var(--on-accent); font-size:12px; font-weight:700; padding:2px 10px; border-radius:10px; }
+.spot-text { font-family:"Fraunces", Georgia, serif; font-size:clamp(18px, 2.4vw, 24px); line-height:1.35; word-break:break-word; }
+.qlists.has-spot .qitem:not(.is-spot) { opacity:.55; }
+.qitem.is-spot { outline:2px solid var(--gold); outline-offset:3px; border-radius:6px; background:var(--accent-soft); }
+.qspot-btn { border-color:var(--green-text); color:var(--green-text); font-weight:600; }
+.qspot-btn.on { background:var(--green-text); color:var(--on-primary); }
+body.projector .spot-stop { display:none; }
+body.projector .spot-text { font-size:clamp(26px, 3.6vw, 40px); }

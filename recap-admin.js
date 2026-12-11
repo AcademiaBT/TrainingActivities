@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
-import { TEAMS, otherTeam, createArena, renderLists, createStore, questionsAsText, leafOf, createClock, timerInfo, fmtTime } from "./recap-shared.js";
+import { TEAMS, otherTeam, createArena, renderLists, createStore, questionsAsText, leafOf, createClock, timerInfo, fmtTime, renderSpotBanner } from "./recap-shared.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
@@ -124,17 +124,17 @@ function render() {
   if (document.activeElement !== $("cooldown-live")) $("cooldown-live").value = String(session.question_cooldown_seconds ?? 1);
   $("cooldown-live").disabled = session.status === "ended";
   $("delete-session").hidden = session.status === "play";
-  $("delete-session").textContent = session.status === "lobby" ? "Anulează sesiunea" : "Șterge sesiunea";
+  $("delete-session").textContent = session.status === "lobby" ? "Anulează sesiunea" : "Închide sesiunea";
   $("start-box").hidden = session.status !== "lobby";
   $("resplit").hidden = session.status !== "play";
-  $("end").hidden = session.status === "ended";
+  $("end").hidden = session.status !== "play";
   $("new-session").hidden = session.status !== "ended";
   $("controls-hint").textContent =
     session.status === "lobby"
       ? "Așteaptă să intre participanții, apoi alege „Start cu timp” sau „Start fără timp”. Cine intră mai târziu este pus automat în echipa mai mică."
       : session.status === "play"
         ? "Participanții își aruncă întrebările. Poți ascunde o întrebare nepotrivită (se ascunde și din ecranele lor) sau poți folosi „Mod proiector” pentru ecranul din sală."
-        : "Recapitularea s-a încheiat: nu se mai pot arunca întrebări, iar participanții văd în continuare câmpul de luptă. Copiază întrebările dacă vrei să le păstrezi, apoi „Șterge sesiunea” (șterge sesiunea și oprește linkul) sau „Sesiune nouă”.";
+        : "Recapitularea s-a încheiat: nu se mai pot arunca întrebări, iar participanții văd în continuare câmpul de luptă. Copiază întrebările dacă vrei să le păstrezi, apoi „Închide sesiunea” (șterge sesiunea și oprește linkul) sau „Sesiune nouă”.";
   renderParticipants();
   renderAllowPanel();
   renderTimerPanel();
@@ -285,18 +285,37 @@ function drawAll() {
   const all = store.all();
   const c = store.visibleCounts();
   arena.setTotals(c[1], c[2]);
+  const ended = session.status === "ended";
+  const spot = ended ? session.spotlight_question_id : null;
+  renderSpotBanner($("spot-banner"), all, spot, { onStop: () => setSpotlight(null) });
   renderLists($("qlists"), all, {
     showHidden: true,
     newIds,
+    spotlightId: spot,
+    // v85: „Discută” apare doar după „Oprește sesiunea”
+    onSpotlight: ended ? (q) => setSpotlight(session.spotlight_question_id === q.id ? null : q.id) : null,
     author: (q) => aliasById[q.participant_id] || null,
     onToggle: async (q) => {
       // „Ascunde” / „Arată” lucrează pe ultima aruncare din lanț, chiar dacă întrebarea tocmai a fost aruncată înapoi și lista ta nu s-a reîmprospătat încă
       const { data } = await supabase.from("recap_questions").select("id, parent_id, hidden").eq("session_id", session.id);
       const leaf = leafOf(data || [], q.id) || q;
+      // o întrebare evidențiată care se ascunde nu mai rămâne în discuție
+      if (!leaf.hidden && session.spotlight_question_id === leaf.id) await setSpotlight(null, false);
       await supabase.from("recap_questions").update({ hidden: !leaf.hidden }).eq("id", leaf.id);
       await syncQuestions();
     },
   });
+}
+
+// v85: „Se discută acum” — o singură întrebare evidențiată la participanți (null = nicio evidențiere)
+async function setSpotlight(id, redraw = true) {
+  const { data, error } = await supabase.from("recap_sessions").update({ spotlight_question_id: id }).eq("id", session.id).select().single();
+  if (error) {
+    alert(error.message + (/spotlight|schema|column/i.test(error.message) ? "\n\n(ai rulat scriptul add-recap-spotlight.sql în Supabase?)" : ""));
+    return;
+  }
+  session = data;
+  if (redraw && store) drawAll();
 }
 
 async function syncQuestions() {
@@ -400,11 +419,12 @@ $("resplit").onclick = async () => {
   await tickNow();
 };
 $("end").onclick = async () => {
-  if (!(await TCUI.confirm("Închei recapitularea? Participanții nu vor mai putea arunca întrebări.", { title: "Încheie sesiunea", confirmLabel: "Încheie sesiunea", danger: true }))) return;
+  if (!(await TCUI.confirm("Oprești sesiunea? Participanții nu vor mai putea arunca întrebări; câmpul de luptă și întrebările rămân vizibile.", { title: "Oprește sesiunea", confirmLabel: "Oprește sesiunea", danger: true }))) return;
   const { data, error } = await supabase.from("recap_sessions").update({ status: "ended" }).eq("id", session.id).select().single();
   if (error) return alert(error.message);
   session = data;
   render();
+  if (store) drawAll(); // apar imediat butoanele „Discută”
 };
 guardLimitInput($("max-questions"));
 guardLimitInput($("cooldown-questions"), null, 60);
@@ -428,8 +448,8 @@ $("delete-session").onclick = async () => {
   const msg =
     session.status === "lobby"
       ? "Anulezi sesiunea? Participanții înscriși vor fi scoși, iar linkul nu va mai funcționa."
-      : "Ștergi sesiunea de recapitulare?\n\nSe șterg definitiv sesiunea, participanții și întrebările, iar linkul nu va mai funcționa. Dacă vrei să păstrezi întrebările, apasă mai întâi „Copiază întrebările”.";
-  if (!(await TCUI.confirm(msg, { title: session.status === "lobby" ? "Anulează sesiunea" : "Șterge sesiunea", confirmLabel: session.status === "lobby" ? "Anulează sesiunea" : "Șterge sesiunea", danger: true }))) return;
+      : "Închizi sesiunea de recapitulare?\n\nSe șterg definitiv sesiunea, participanții și întrebările, iar linkul nu va mai funcționa. Dacă vrei să păstrezi întrebările, apasă mai întâi „Copiază întrebările”.";
+  if (!(await TCUI.confirm(msg, { title: session.status === "lobby" ? "Anulează sesiunea" : "Închide sesiunea", confirmLabel: session.status === "lobby" ? "Anulează sesiunea" : "Închide sesiunea", danger: true }))) return;
   const { error } = await supabase.from("recap_sessions").delete().eq("id", session.id);
   if (error) return alert(error.message);
   clearInterval(poll);
