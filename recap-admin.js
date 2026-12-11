@@ -156,9 +156,18 @@ function renderAllowPanel() {
   const on = session.throw_allowed !== false;
   if (document.activeElement !== $("allow-throw")) $("allow-throw").checked = on;
   $("allow-label").textContent = on ? "Aruncare permisă" : "Aruncare oprită";
+  renderQuestionsSwitch();
   $("allow-status").textContent = on
     ? "Aruncarea e permisă: la fiecare întrebare primită apare butonul „Aruncă înapoi”."
     : "Aruncarea e oprită: participanții trimit întrebări, dar fără butonul „Aruncă înapoi” la cele primite.";
+}
+function renderQuestionsSwitch() {
+  const qon = session.questions_allowed !== false;
+  if (document.activeElement !== $("allow-questions")) $("allow-questions").checked = qon;
+  $("questions-label").textContent = qon ? "Întrebări permise" : "Întrebări oprite";
+  $("questions-status").textContent = qon
+    ? "Participanții pot scrie întrebări noi (în limita stabilită)."
+    : "Participanții nu mai pot scrie întrebări noi; cele trimise rămân.";
 }
 let allowToastTimer = null;
 function allowToast(text) {
@@ -176,6 +185,18 @@ $("allow-throw").onchange = async (e) => {
   session = data;
   render();
   allowToast(on ? "✔ Participanții pot arunca acum" : "Aruncarea e oprită: întrebările rămân unde sunt");
+};
+
+$("allow-questions").onchange = async (e) => {
+  const on = e.target.checked;
+  const { data, error } = await supabase.from("recap_sessions").update({ questions_allowed: on }).eq("id", session.id).select().single();
+  if (error) {
+    e.target.checked = !on;
+    return alert(error.message + (/questions_allowed|schema|column/i.test(error.message) ? "\n\n(ai rulat scriptul add-recap-questions-lock.sql în Supabase?)" : ""));
+  }
+  session = data;
+  render();
+  allowToast(on ? "✔ Participanții pot scrie întrebări noi" : "Scrierea de întrebări noi e oprită");
 };
 
 // ---------- cronometru ----------

@@ -209,6 +209,8 @@ function renderTimer() {
 
 // „Permite aruncarea” (bifa trainerului) controlează DOAR „Aruncă înapoi”; întrebările noi se trimit oricând (în limita permisă și cât timp rulează cronometrul)
 const throwAllowed = () => session?.throw_allowed !== false;
+// „Permite întrebări noi” (comutatorul trainerului): oprit = nu se mai pot scrie întrebări noi (returnările au comutatorul lor)
+const questionsAllowed = () => session?.questions_allowed !== false;
 
 function updateThrowButton() {
   const text = $("q-text").value;
@@ -219,16 +221,18 @@ function updateThrowButton() {
   const playing = session?.status === "play" && !!me?.team;
   const tState = timerState();
   const tBlocked = tState === "paused" || tState === "expired";
-  $("q-text").disabled = reached || tBlocked;
+  const qOff = !questionsAllowed();
+  $("q-text").disabled = reached || tBlocked || qOff;
   $("q-left").textContent = limit > 0 ? (reached ? `Ai folosit toate întrebările (${myCount}/${limit}).` : `Întrebări rămase: ${limit - myCount} din ${limit}`) : "";
-  $("throw-btn").disabled = !playing || reached || tBlocked || !text.trim() || left > 0;
+  $("throw-btn").disabled = !playing || reached || tBlocked || qOff || !text.trim() || left > 0;
   $("throw-btn").textContent = tBlocked
     ? tState === "paused" ? "Pauză" : "Timpul a expirat"
+    : qOff ? "Întrebările sunt oprite"
     : reached ? "Limita de întrebări atinsă" : left > 0 ? `Aruncă întrebarea (${left})` : "Aruncă întrebarea";
 
   // Telefon: panoul de scris se strânge la o singură bară, ca să rămână loc pentru lista de întrebări.
   // Se strânge singur după fiecare trimitere și cât nu se poate scrie (limită atinsă, pauză, timp expirat, sesiune nepornită).
-  const writable = playing && !reached && !tBlocked;
+  const writable = playing && !reached && !tBlocked && !qOff;
   const collapsed = isPhone() && (!composerOpen || !writable);
   $("composer").classList.toggle("collapsed", collapsed);
   $("composer-bar").disabled = !writable;
@@ -237,10 +241,10 @@ function updateThrowButton() {
   $("composer-bar-title").textContent = collapsed && text.trim() ? "✏️ Continuă întrebarea" : "✏️ Scrie o întrebare";
   $("composer-bar-info").textContent = tBlocked
     ? tState === "paused" ? "Pauză" : "Timpul a expirat"
+    : qOff ? "Oprit de trainer"
     : reached ? `Limita atinsă (${myCount}/${limit})`
     : !playing ? ""
     : collapsed && text.trim() ? `${text.length}/${MAX_LEN}`
-    : left > 0 ? `⏱ ${left} s`
     : limit > 0 ? `${limit - myCount} rămase din ${limit}` : "";
 }
 
@@ -284,6 +288,7 @@ const THROW_ERRORS = {
   recap_limit_reached: "Ai folosit toate întrebările permise de trainer.",
   recap_time_up: "Timpul a expirat: nu se mai pot arunca întrebări.",
   recap_timer_paused: "Pauză: aruncatul de întrebări e oprit până reia trainerul cronometrul.",
+  recap_questions_off: "Trainerul a oprit scrierea de întrebări noi.",
 };
 // ---------------------------------------------------------------------
 //  Aruncare / pregătire
@@ -368,7 +373,7 @@ $("throw-btn").onclick = throwQuestion;
 let tick = 0;
 async function refresh() {
   tick++;
-  const { data, error } = await supabase.from("recap_sessions").select("status, topic, max_questions, throw_allowed, timer_status, timer_total_seconds, timer_remaining_seconds, timer_ends_at").eq("id", session.id).maybeSingle();
+  const { data, error } = await supabase.from("recap_sessions").select("*").eq("id", session.id).maybeSingle();
   if (!error && !data) {
     // trainerul a inchis de tot recapitularea (sesiunea a fost stearsa)
     clearInterval(poll);
@@ -379,11 +384,12 @@ async function refresh() {
   if (!data) return;
   const changed = data.status !== session.status || data.topic !== session.topic;
   const limitChanged = data.max_questions !== session.max_questions;
+  const qChanged = data.questions_allowed !== session.questions_allowed; // trainerul a oprit / permis scrierea de întrebări noi
   const allowChanged = data.throw_allowed !== session.throw_allowed; // trainerul a bifat / debifat „Permite aruncarea”
   session = { ...session, ...data };
   if (tick % 15 === 0) clock.sync(); // ceasul serverului se reverifică din când în când
   renderTimer();
-  if (limitChanged && !$("game").hidden) updateThrowButton(); // trainerul a schimbat limita
+  if ((limitChanged || qChanged) && !$("game").hidden) updateThrowButton(); // trainerul a schimbat limita sau a oprit / permis întrebările
   if (allowChanged && !$("game").hidden && store && arena) drawAll(); // butonul „Aruncă înapoi” apare / dispare în dreptul întrebărilor primite
   if (me && !me.team && session.status !== "lobby") {
     const { data: p } = await supabase.from("recap_participants").select("team").eq("id", me.id).maybeSingle();
